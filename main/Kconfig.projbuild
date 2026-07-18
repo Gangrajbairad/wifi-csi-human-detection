@@ -1,0 +1,65 @@
+menu "CSI Human Detection Configuration"
+
+    choice DEVICE_ROLE
+        prompt "Device Role"
+        default CSI_DEVICE_ROLE_RX
+        help
+            Select whether this device operates as the Wi-Fi Transmitter (TX) or the CSI Receiver (RX).
+
+        config CSI_DEVICE_ROLE_TX
+            bool "Transmitter (TX)"
+        config CSI_DEVICE_ROLE_RX
+            bool "Receiver (RX)"
+    endchoice
+
+    config DETECTION_LED_GPIO
+        int "Detection LED GPIO"
+        default 2
+        help
+            GPIO pin connected to the indicator LED. Default is 2 for ESP32 DevKit V1.
+            For ESP32-S3, this might be a different pin or require addressable LED driver (this project assumes simple GPIO LED).
+
+    config CSI_TX_MAC_ADDR
+        string "Transmitter MAC Address"
+        default "FF:FF:FF:FF:FF:FF"
+        depends on CSI_DEVICE_ROLE_RX
+        help
+            The MAC address of the Transmitter device. If set to FF:FF:FF:FF:FF:FF,
+            the receiver will process CSI from any MAC (useful for continuous broadcast TX).
+
+    config CSI_SLIDING_WINDOW_SIZE
+        int "Sliding Window Size"
+        default 50
+        depends on CSI_DEVICE_ROLE_RX
+        help
+            Number of packets in the sliding window for standard deviation calculation.
+
+    config CSI_CALIBRATION_TIME_MS
+        int "Calibration Time (ms)"
+        default 30000
+        depends on CSI_DEVICE_ROLE_RX
+        help
+            Time in milliseconds to calibrate baseline mean and standard deviation.
+
+    config CSI_STD_DEV_MULTIPLIER
+        int "Standard Deviation Multiplier"
+        default 3
+        depends on CSI_DEVICE_ROLE_RX
+        help
+            Threshold = mean + (multiplier * std_dev).
+
+    config CSI_CONSECUTIVE_DETECTIONS
+        int "Consecutive Detections Required"
+        default 5
+        depends on CSI_DEVICE_ROLE_RX
+        help
+            Number of consecutive windows above threshold to trigger detection.
+
+    config CSI_WIFI_CHANNEL
+        int "Wi-Fi Channel"
+        default 6
+        range 1 14
+        help
+            Wi-Fi channel to use for both TX and RX.
+
+endmenu
